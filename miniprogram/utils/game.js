@@ -138,20 +138,16 @@ const DYNAMIC_TEMPLATES = [
 
 // 从输入文本提取食材词（去掉数量词/虚词）
 function parseIngredients(text) {
-  const parts = String(text || '').split(/[、，,;；\s和及与]+/);
-  const noiseRe = new RegExp('半个|一包|一点|少许|一根|两颗|三只|两块|一片|一些|剩下的|剩的|刚|的|半|个|包|根|片|块|只|把|勺|碗|瓶|杯|盒|袋|条|两|一|二|三|四|五|六|七|八|九|十', 'g');
-  const out = [];
-  parts.forEach(function (raw) {
-    const t = String(raw || '').trim().replace(noiseRe, '');
-    if (t && t.length >= 1 && out.indexOf(t) < 0) out.push(t);
-  });
-  return out.slice(0, 4);
+  return NR.parseTokens(text).slice(0, 4);
 }
 
 function emojiFor(text) {
+  // 优先使用完整名称（例如面包，而不是面）。
+  let best = '';
   for (const k in INGREDIENT_EMOJI) {
-    if (String(text).indexOf(k) >= 0 && INGREDIENT_EMOJI[k]) return INGREDIENT_EMOJI[k];
+    if (k.length > best.length && INGREDIENT_EMOJI[k] && String(text).indexOf(k) >= 0) best = k;
   }
+  if (best) return INGREDIENT_EMOJI[best];
   return GENERIC_EMOJI[Math.floor(Math.random() * GENERIC_EMOJI.length)];
 }
 
