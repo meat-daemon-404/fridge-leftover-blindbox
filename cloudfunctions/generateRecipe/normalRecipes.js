@@ -36,13 +36,13 @@
 
   // 从用户输入里切出食材词（去掉数量词 / 单位 / 虚词）
   function parseTokens(text) {
-    var parts = String(text || '').split(/[、，,;；\s和及与]+/);
-    var noiseRe = new RegExp('半个|一包|一点|少许|一根|两颗|三只|两块|一片|一些|剩下的|剩的|新鲜|冷冻|的|半|个|包|根|片|块|只|把|勺|碗|瓶|杯|盒|袋|条|两|一|二|三|四|五|六|七|八|九|十|克|斤|千克|毫升|ml|ML|g', 'g');
+    // 只删完整的数量+单位组合，不能把「包菜」「姜片」「五花肉」拆开。
+    var quantity = /(?:[0-9]+(?:\.[0-9]+)?|[零一二两三四五六七八九十百千万半]+)\s*(?:千克|公斤|毫升|kg|ml|g|克|斤|两|个|包|根|片|块|只|把|勺|碗|瓶|杯|盒|袋|条|颗|枚|份)/gi;
+    var parts = String(text || '').replace(quantity, '').split(/[、，,;；\s和及与]+/);
     var out = [];
     parts.forEach(function (raw) {
-      var t = String(raw || '').trim().replace(noiseRe, '');
-      // 纯数字/太短的词忽略（避免“肉”“蛋”这类单字误伤）
-      if (!t || /^[0-9.]+$/.test(t) || t.length < 1) return;
+      var t = raw.replace(/^(?:(?:剩下的|剩的|新鲜的?|冷冻的?|一点|少许|一些))+/, '');
+      if (!t || /^[0-9.]+$/.test(t)) return;
       if (out.indexOf(t) < 0) out.push(t);
     });
     return out;
