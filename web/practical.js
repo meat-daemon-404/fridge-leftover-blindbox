@@ -64,18 +64,29 @@
     return out;
   }
 
-  /* ================= 周计划（本地兜底）：7 天不重复，优先冰箱食材 ================= */
+  /* ================= 周计划：本地与云端菜谱共用日期和带饭标签 ================= */
+  function formatWeekPlan(recipes, fromDate) {
+    // 纯日期按本地日历解读，避免 YYYY-MM-DD 被当成 UTC 零点。
+    if (typeof fromDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(fromDate)) fromDate += 'T12:00:00';
+    var base = fromDate == null ? new Date() : new Date(fromDate);
+    var dayNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    return recipes.slice(0, 7).map(function (r, i) {
+      // 从明天起按本地日期递增，夏令时切换时一天未必是 24 小时。
+      var d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i + 1, 12);
+      var weekday = dayNames[d.getDay()];
+      return {
+        dayLabel: i === 0 ? '明天' : (i === 1 ? '后天' : weekday),
+        dateLabel: (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + weekday,
+        recipe: r,
+        lunchbox: lunchboxTag(r)
+      };
+    });
+  }
+
   function buildWeekPlanLocal(pools, fridgeNames, seed, fromDate) {
     var all = poolAll(pools);
     if (!all.length) return [];
     var names = (fridgeNames || []).map(norm).filter(Boolean);
-    var base = fromDate ? new Date(fromDate) : new Date();
-    var dayNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-    function labelFor(offset) {
-      var d = new Date(base.getTime() + offset * 86400000);
-      var md = (d.getMonth() + 1) + '月' + d.getDate() + '日';
-      return { dayLabel: offset === 0 ? '明天' : (offset === 1 ? '后天' : dayNames[d.getDay()]), dateLabel: md + ' ' + dayNames[d.getDay()] };
-    }
     function overlap(r) {
       var rIngs = (r.ingNames || []).map(norm);
       if (!rIngs.length) rIngs = (r.ings || []).map(ingNameOf).map(norm);
@@ -102,9 +113,7 @@
       used[key] = 1;
       picked.push(it.r);
     });
-    return picked.slice(0, 7).map(function (r, i) {
-      return { dayLabel: labelFor(i).dayLabel, dateLabel: labelFor(i).dateLabel, recipe: r, lunchbox: lunchboxTag(r) };
-    });
+    return formatWeekPlan(picked, fromDate);
   }
 
   /* ================= 买菜清单合并：同名计数去重，冰箱已有扣除 ================= */
@@ -492,6 +501,7 @@
 
   return {
     lunchboxTag: lunchboxTag,
+    formatWeekPlan: formatWeekPlan,
     buildWeekPlanLocal: buildWeekPlanLocal,
     mergeShoppingList: mergeShoppingList,
     buildMealPrepLocal: buildMealPrepLocal,

@@ -40,7 +40,7 @@ test('buildWeekPlanLocal 生成 7 天不重复、优先冰箱食材、seed 换�
   const names = wp1.map((x) => x.recipe.name);
   assert.strictEqual(new Set(names).size, 7, '7 天不应重复');
   assert.strictEqual(wp1[0].dayLabel, '明天');
-  assert.ok(wp1[0].dateLabel, '应有日期标注');
+  assert.strictEqual(wp1[0].dateLabel, '8月7日 周五');
   // 冰箱食材应优先：第一道菜至少命中一个冰箱食材
   const fridgeNorms = ['鸡腿', '香菇', '青椒'].map(norm);
   const firstIngs = (wp1[0].recipe.ings || []).map(ingNorm);
@@ -54,6 +54,31 @@ test('buildWeekPlanLocal 生成 7 天不重复、优先冰箱食材、seed 换�
     if (m) t = t.slice(0, m.index);
     else { const sp = t.indexOf(' '); if (sp > 0) t = t.slice(0, sp); }
     return t.replace(/[，,、；;：:\s]+$/g, '').trim();
+  }
+});
+
+test('周计划从本地明天起算，跨夏令时不重日、不跳日', () => {
+  const previousTZ = process.env.TZ;
+  try {
+    process.env.TZ = 'America/New_York';
+    const recipes = Array.from({ length: 7 }, (_, i) => ({ name: '菜' + i }));
+    const cases = [
+      [new Date(2026, 9, 31, 0, 30), 11, 1, '日一二三四五六'],
+      [new Date(2026, 2, 7, 23, 30), 3, 8, '日一二三四五六'],
+      ['2026-12-31', 1, 1, '五六日一二三四']
+    ];
+    for (const [fromDate, month, first, weekdays] of cases) {
+      const before = String(fromDate);
+      const plan = P.buildWeekPlanLocal({ normal: recipes }, [], 1, fromDate);
+      const days = [...weekdays].map((d) => '周' + d);
+      const dates = days.map((day, i) => month + '月' + (first + i) + '日 ' + day);
+      assert.deepStrictEqual(plan.map((it) => it.dateLabel), dates);
+      assert.deepStrictEqual(plan.map((it) => it.dayLabel), ['明天', '后天', ...days.slice(2)]);
+      assert.strictEqual(String(fromDate), before);
+    }
+  } finally {
+    if (previousTZ === undefined) delete process.env.TZ;
+    else process.env.TZ = previousTZ;
   }
 });
 

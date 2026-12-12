@@ -3002,11 +3002,6 @@ recognition.interimResults = true;
     container.title = t.tip;
     container.classList.remove('hidden');
   }
-  function weekDayMeta(i) {
-    var d = new Date(Date.now() + i * 86400000);
-    var dayNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-    return { dayLabel: i === 0 ? '明天' : (i === 1 ? '后天' : dayNames[d.getDay()]), dateLabel: (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + dayNames[d.getDay()] };
-  }
 
   /* ---- 周计划 ---- */
   var WEEK_KEY = 'fridge_weekplan';
@@ -3034,7 +3029,8 @@ recognition.interimResults = true;
     var poolsF = {};
     var srcPools = getPools();
     Object.keys(srcPools).forEach(function (k) { poolsF[k] = applyPrefs(srcPools[k], prefsNow); });
-    var local = PRACTICAL.buildWeekPlanLocal(poolsF, names, seed, new Date());
+    var fromDate = new Date(); // 云端响应跨过零点时仍沿用本次排期的日期。
+    var local = PRACTICAL.buildWeekPlanLocal(poolsF, names, seed, fromDate);
     if (local && local.length) {
       saveWeekPlan(local, seed);
       renderWeekPlan(local);
@@ -3049,9 +3045,7 @@ recognition.interimResults = true;
         .then(function (res) {
           var r = res && res.result ? res.result : {};
           if (r.success && Array.isArray(r.data.plan) && r.data.plan.length >= 5) {
-            var aiPlan = r.data.plan.slice(0, 7).map(function (it, i) {
-              return { dayLabel: weekDayMeta(i).dayLabel, dateLabel: weekDayMeta(i).dateLabel, recipe: it, lunchbox: PRACTICAL.lunchboxTag(it) };
-            });
+            var aiPlan = PRACTICAL.formatWeekPlan(r.data.plan, fromDate);
             saveWeekPlan(aiPlan, seed);
             renderWeekPlan(aiPlan);
             renderWeekShop(aiPlan);
