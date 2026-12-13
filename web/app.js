@@ -3043,6 +3043,8 @@ recognition.interimResults = true;
     if (!isDemo && cloudApp) {
       cloudApp.callFunction({ name: 'generateRecipe', data: { action: 'weekPlan', ingredients: names, count: 7 } })
         .then(function (res) {
+          // 用户已重新排过菜单时，旧回复不能覆盖最新的本地或云端方案。
+          if (state.weekSeed !== seed) return;
           var r = res && res.result ? res.result : {};
           if (r.success && Array.isArray(r.data.plan) && r.data.plan.length >= 5) {
             var aiPlan = PRACTICAL.formatWeekPlan(r.data.plan, fromDate);
