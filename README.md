@@ -2,7 +2,6 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Recipes](https://img.shields.io/badge/本地四级菜谱池-1%2C009_道_%2B_577_张本地成品图-00b894)](https://github.com/meat-daemon-404/fridge-leftover-blindbox)
-[![Tests](https://img.shields.io/badge/Unit_Tests-61%2F61_Passing-2ea44f)](https://github.com/meat-daemon-404/fridge-leftover-blindbox)
 
 > **微信小程序 + H5 双端运行的「冰箱剩菜盲盒抽取 + 智能菜谱匹配 + 厨房全流程管家」应用** —— 内置 **1,009 道四级本地真实菜谱库** 与 **577 张本地化高清成品图**，支持赛博朋克 Canvas 动态菜名海报兜底、B 站教学视频直达、AI 口味改良、7 天周计划、跨菜谱购物清单与全屏语音免触控厨房模式。
 
@@ -32,12 +31,14 @@
 
 ```text
 fridge-leftover-blindbox/
-├── miniprogram/                 # 微信小程序与 H5 核心前端源码
-│   ├── pages/                   # 盲盒抽取、菜谱详情、周计划、购物清单、全屏厨房模式页面
-│   ├── utils/                   # 四级菜谱匹配器、applyPrefs、improveLocal、stepSeconds 解析器
+├── miniprogram/                 # 微信小程序前端源码
+│   ├── pages/                   # 小程序页面
+│   └── utils/                   # 菜谱匹配与工具函数
+├── web/                         # H5 网页版前端源码
 │   └── abowl-imgs/              # 577 张本地化高清菜谱成品图
-├── cloud/functions/             # 微信云开发 CloudBase 云函数（AI 剩菜组合推理与改良）
-└── tests/                       # 61 项自动化单元测试（覆盖匹配、偏好改写、计时解析与管家逻辑）
+└── cloudfunctions/              # 微信云开发 CloudBase 云函数
+    └── generateRecipe/
+        └── test/                # 自动化单元测试（覆盖匹配、偏好改写、计时解析与管家逻辑）
 ```
 
 ## 快速开始与测试
@@ -46,8 +47,8 @@ fridge-leftover-blindbox/
 git clone https://github.com/meat-daemon-404/fridge-leftover-blindbox.git
 cd fridge-leftover-blindbox
 
-# 运行全部 61 项单元测试
-npm test
+# 使用 Node.js 22 或 24 运行全部单元测试
+node --test cloudfunctions/generateRecipe/test/*.test.js
 ```
 
 使用**微信开发者工具**导入项目根目录即可直接预览小程序端，或直接打开 H5 预览入口体验完整功能。
