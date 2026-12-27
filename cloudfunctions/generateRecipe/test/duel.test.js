@@ -156,3 +156,19 @@ test('等人阶段：房主独处超时不判负，双人进房才开始 30s 倒
   assert.strictEqual(s.phase, 'done'); // 双人且都未就绪 → 平局判负
   assert.strictEqual(s.tie, true);
 });
+
+test('heartbeat：新建及刚加入房间的玩家拥有完整心跳宽限期', () => {
+  const t = now();
+  const s = D.createState('r12', '123461', 'A', '阿明', t);
+  D.join(s, 'B', '阿强', t + 1000);
+  // 双方首次心跳由客户端定时器发送；加入不满 40 秒不应判负。
+  assert.ok(D.heartbeat(s, 'A', t + 10000).success);
+  assert.strictEqual(s.phase, 'lobby');
+  assert.strictEqual(s.players.B.online, true);
+
+  const s2 = D.createState('r13', '123462', 'A', '阿明', t);
+  D.join(s2, 'B', '阿强', t + 1000);
+  assert.ok(D.heartbeat(s2, 'B', t + 11000).success);
+  assert.strictEqual(s2.phase, 'lobby');
+  assert.strictEqual(s2.players.A.online, true);
+});
