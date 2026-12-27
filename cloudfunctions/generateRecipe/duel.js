@@ -8,7 +8,7 @@ const JUDGE_SECONDS = 60;
 const HEARTBEAT_SECONDS = 10;  // 心跳间隔
 const OFFLINE_MS = HEARTBEAT_SECONDS * 4 * 1000; // 超过 4 个心跳周期视为掉线
 
-function mkPlayer(nick) {
+function mkPlayer(nick, now) {
   return {
     nick: nick || '玩家',
     ingredients: [],
@@ -19,13 +19,13 @@ function mkPlayer(nick) {
     score: null,          // 给对方菜打的离谱分 0-100
     voted: false,
     online: true,
-    lastSeen: 0
+    lastSeen: now
   };
 }
 
 function createState(roomId, code, uid, nick, now) {
   var players = {};
-  players[uid] = mkPlayer(nick);
+  players[uid] = mkPlayer(nick, now);
   return {
     roomId: roomId,
     code: code,
@@ -96,7 +96,7 @@ function join(state, uid, nick, now) {
   if (Object.keys(state.players).length >= 2) return err('房间已满');
   var other = otherUid(state, uid);
   if (other && state.players[other].nick === nick) return err('昵称不能与对手相同');
-  state.players[uid] = mkPlayer(nick);
+  state.players[uid] = mkPlayer(nick, now);
   if (Object.keys(state.players).length === 2) {
     state.deadline = now + INPUT_SECONDS * 1000;
   }
