@@ -393,6 +393,10 @@
     if (t === null || t === undefined || t === '') return '';
     var s = String(t).trim();
     if (!s) return '';
+    var compound = s.match(/(\d+(?:\.\d+)?)\s*小时\s*(\d+(?:\.\d+)?)\s*分钟/);
+    if (compound) return '约 ' + compound[1] + ' 小时 ' + compound[2] + ' 分钟';
+    var range = s.match(/(\d+(?:\.\d+)?)\s*[-~～至]\s*(\d+(?:\.\d+)?)\s*(分钟|小时)/);
+    if (range) return '约 ' + range[1] + '-' + range[2] + ' ' + range[3];
     var m = s.match(/\d+(\.\d+)?/);
     var n = m ? parseFloat(m[0]) : NaN;
     if (!isNaN(n) && n > 0) {

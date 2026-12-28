@@ -157,6 +157,10 @@ test('prettyTime 统一任意 time 格式（修 约NaN/重复分钟 bug）', () 
   assert.strictEqual(P.prettyTime('40 分钟就能端上餐桌'), '约 40 分钟');
   assert.strictEqual(P.prettyTime(5), '约 5 分钟');
   assert.strictEqual(P.prettyTime('1 小时'), '约 1 小时');
+  assert.strictEqual(P.prettyTime('1 小时 30 分钟完成'), '约 1 小时 30 分钟');
+  assert.strictEqual(P.prettyTime('4 小时 20 分钟'), '约 4 小时 20 分钟');
+  assert.strictEqual(P.prettyTime('55-70 分钟（含一次裹粉）'), '约 55-70 分钟');
+  assert.strictEqual(P.prettyTime('3-4 小时'), '约 3-4 小时');
   assert.strictEqual(P.prettyTime('约30分钟'), '约 30 分钟');
   assert.strictEqual(P.prettyTime(''), '');
   assert.strictEqual(P.prettyTime(null), '');
