@@ -154,3 +154,9 @@ test('parseIngredients: JSON 数组与分隔符文本', () => {
   assert.deepStrictEqual(parseIngredients('鸡蛋、土豆\n番茄，洋葱'), ['鸡蛋', '土豆', '番茄', '洋葱']);
   assert.deepStrictEqual(parseIngredients(''), []);
 });
+
+test('parseIngredients: 去除编号后忽略空食材', () => {
+  assert.deepStrictEqual(parseIngredients('["1."," 2、 ","3. 番茄"]'), ['番茄']);
+  assert.deepStrictEqual(parseIngredients('["1.","2、"]'), []);
+  assert.deepStrictEqual(parseIngredients('1.\n2.'), []);
+});
