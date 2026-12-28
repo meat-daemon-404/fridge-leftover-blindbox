@@ -247,6 +247,7 @@ function parseIngredients(text) {
   if (Array.isArray(arr)) {
     return arr.filter(function (s) { return typeof s === 'string' && s.trim(); })
       .map(function (s) { return s.trim().replace(/^[0-9]+[.、、]\s*/, ''); })
+      .filter(Boolean)
       .slice(0, 20);
   }
   return String(candidate)
