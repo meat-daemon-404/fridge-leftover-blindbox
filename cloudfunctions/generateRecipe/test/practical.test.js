@@ -211,3 +211,23 @@ test('stepSeconds 步骤时长提取（含中文数字）', () => {
   assert.strictEqual(P.stepSeconds('翻炒均匀'), 0);
   assert.strictEqual(P.stepSeconds(''), 0);
 });
+
+test('reverseSearchLocal 保留菜名中的菜和饭', () => {
+  const fish = { name: '酸菜鱼' };
+  const rice = { name: '蛋炒饭' };
+  const chicken = { name: '鸡肉丸' };
+  const chickenRice = { name: '鸡肉饭' };
+  const source = { normal: [fish, rice, chicken, chickenRice] };
+  const r1 = P.reverseSearchLocal(source, '想吃酸菜鱼，但没鱼了', ['鸡肉']);
+  assert.strictEqual(r1.want, '酸菜鱼');
+  assert.strictEqual(r1.recipe, fish);
+  const r2 = P.reverseSearchLocal(source, '想吃蛋炒饭', []);
+  assert.strictEqual(r2.want, '蛋炒饭');
+  assert.strictEqual(r2.recipe, rice);
+  const r3 = P.reverseSearchLocal(source, '想吃鸡肉的菜', []);
+  assert.strictEqual(r3.want, '鸡肉');
+  assert.strictEqual(r3.recipe, chicken);
+  const r4 = P.reverseSearchLocal(source, '想吃鸡肉饭', []);
+  assert.strictEqual(r4.want, '鸡肉饭');
+  assert.strictEqual(r4.recipe, chickenRice);
+});
