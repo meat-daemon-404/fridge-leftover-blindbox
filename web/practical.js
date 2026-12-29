@@ -255,7 +255,7 @@
       var mM = tail.match(/没(?:有)?\s*([^\s，,。；;！!？?]+)/) || tail.match(/缺\s*([^\s，,。；;！!？?]+)/);
       if (mM) missing = mM[1].trim();
     }
-    want = want.replace(/了|的|菜|饭$/g, '').replace(/[，,。；;！!？?]+$/g, '').trim();
+    want = want.replace(/(?:的[菜饭]|[了的])+$/g, '').replace(/[，,。；;！!？?]+$/g, '').trim();
     missing = missing.replace(/了|的|材料|食材|配料|佐料$/g, '').trim();
 
     var all = poolAll(pools);
