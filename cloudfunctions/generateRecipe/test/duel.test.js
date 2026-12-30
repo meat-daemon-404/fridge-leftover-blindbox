@@ -172,3 +172,20 @@ test('heartbeat：新建及刚加入房间的玩家拥有完整心跳宽限期',
   assert.strictEqual(s2.phase, 'lobby');
   assert.strictEqual(s2.players.A.online, true);
 });
+
+test('rematch：新一局重新计算心跳宽限期', () => {
+  const t = now();
+  const s = D.createState('r14', '123463', 'A', '阿明', t);
+  D.join(s, 'B', '阿强', t + 1000);
+  D.timeout(s, 'B', t + 2000);
+  const restart = t + D.OFFLINE_MS + 2000;
+  assert.ok(D.rematch(s, restart).success);
+  // 上局结束后停留较久，首个新局心跳不应误判对手掉线。
+  assert.ok(D.heartbeat(s, 'A', restart + 1000).success);
+  assert.strictEqual(s.phase, 'lobby');
+  assert.strictEqual(s.players.B.online, true);
+  // 宽限期过后仍保留原有掉线判负规则。
+  assert.ok(D.heartbeat(s, 'A', restart + D.OFFLINE_MS + 1000).success);
+  assert.strictEqual(s.phase, 'done');
+  assert.strictEqual(s.winner, 'A');
+});
