@@ -252,6 +252,7 @@ function rematch(state, now) {
     p.score = null;
     p.voted = false;
     p.online = true;
+    p.lastSeen = now;
   });
   state.phase = 'lobby';
   state.exchange = { AtoB: '', BtoA: '' };
