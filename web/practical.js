@@ -492,7 +492,11 @@
     var m = s.match(/(\d+(\.\d+)?)\s*(分钟|分|小时)/);
     if (m) {
       var n = parseFloat(m[1]);
-      return m[3] === '小时' ? Math.round(n * 3600) : Math.round(n * 60);
+      if (m[3] === '小时') {
+        var minutes = s.slice(m.index + m[0].length).match(/^\s*(\d+(?:\.\d+)?)\s*分钟/);
+        return Math.round(n * 3600 + (minutes ? parseFloat(minutes[1]) * 60 : 0));
+      }
+      return Math.round(n * 60);
     }
     var mc = s.match(/([一二两三四五六七八九十半]+)\s*(分钟|小时)/);
     if (mc) {
