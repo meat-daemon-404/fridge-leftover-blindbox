@@ -208,6 +208,10 @@ test('stepSeconds 步骤时长提取（含中文数字）', () => {
   assert.strictEqual(P.stepSeconds('腌制 15 分钟'), 900);
   assert.strictEqual(P.stepSeconds('浸泡十分钟'), 600);
   assert.strictEqual(P.stepSeconds('炖 1 小时'), 3600);
+  assert.strictEqual(P.stepSeconds('炖 1 小时 30 分钟'), 5400);
+  assert.strictEqual(P.stepSeconds('焖 2小时15分钟'), 8100);
+  assert.strictEqual(P.stepSeconds('炖 1 小时，再焖 30 分钟'), 3600);
+  assert.strictEqual(P.stepSeconds('煮 10 分钟，然后炖 1 小时 30 分钟'), 600);
   assert.strictEqual(P.stepSeconds('翻炒均匀'), 0);
   assert.strictEqual(P.stepSeconds(''), 0);
 });
