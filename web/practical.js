@@ -464,10 +464,13 @@
   function accumulateShopping(list, recipe) {
     var out = (list || []).map(function (it) { return { name: it.name, count: it.count || 1 }; });
     var items = (recipe && recipe.shoppingList) || [];
+    var seen = Object.create(null);
     items.forEach(function (s) {
       var name = ingNameOf(s);
       if (!name) return;
       var key = norm(name);
+      if (seen[key]) return;
+      seen[key] = 1;
       var hit = null;
       for (var i = 0; i < out.length; i++) { if (norm(out[i].name) === key) { hit = out[i]; break; } }
       if (hit) hit.count += 1;

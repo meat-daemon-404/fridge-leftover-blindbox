@@ -238,3 +238,12 @@ test('reverseSearchLocal 保留菜名中的菜和饭', () => {
   assert.strictEqual(r4.want, '鸡肉饭');
   assert.strictEqual(r4.recipe, chickenRice);
 });
+
+test('accumulateShopping 同一道菜重复采购项只计一次，下一道菜继续累积', () => {
+  const previous = [{ name: '生抽', count: 2 }];
+  const recipe = { shoppingList: ['生抽', '生抽 10ml', '生 抽 5ml', '料酒 5ml', '料酒'] };
+  const first = P.accumulateShopping(previous, recipe);
+  assert.deepStrictEqual(first, [{ name: '生抽', count: 3 }, { name: '料酒', count: 1 }]);
+  assert.deepStrictEqual(previous, [{ name: '生抽', count: 2 }]);
+  assert.deepStrictEqual(P.accumulateShopping(first, recipe), [{ name: '生抽', count: 4 }, { name: '料酒', count: 2 }]);
+});
