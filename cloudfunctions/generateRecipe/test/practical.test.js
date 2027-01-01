@@ -127,6 +127,9 @@ test('reverseSearchLocal 解析「想吃X但没Y」并给出平替', () => {
 test('normalizeAmount 调味品统一为克/毫升', () => {
   assert.strictEqual(P.normalizeAmount('盐 适量'), '盐 3g');
   assert.strictEqual(P.normalizeAmount('白糖 2 汤匙'), '白糖 30g');
+  assert.strictEqual(P.normalizeAmount('白糖 1~2 汤匙'), '白糖 1~2 汤匙');
+  assert.strictEqual(P.normalizeAmount('盐 1-2 茶匙'), '盐 1-2 茶匙');
+  assert.strictEqual(P.normalizeAmount('料酒 1.5 至 2.5 勺'), '料酒 1.5 至 2.5 勺');
   assert.strictEqual(P.normalizeAmount('白糖 半汤匙'), '白糖 8g');
   assert.strictEqual(P.normalizeAmount('生抽 1/2 茶匙'), '生抽 3ml');
   assert.strictEqual(P.normalizeAmount('盐 1/4 茶匙'), '盐 1g');
