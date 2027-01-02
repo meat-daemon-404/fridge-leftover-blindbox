@@ -258,6 +258,9 @@
     want = want.replace(/(?:的[菜饭]|[了的])+$/g, '').replace(/[，,。；;！!？?]+$/g, '').trim();
     missing = missing.replace(/了|的|材料|食材|配料|佐料$/g, '').trim();
 
+    // 没解析到菜名时，空字符串会匹配任意菜名；让界面提示重新输入。
+    if (!want) return { want: '', missing: missing, substitute: '', resultName: '', recipe: null, tip: '' };
+
     var all = poolAll(pools);
     function findWant() {
       var key = norm(want);
