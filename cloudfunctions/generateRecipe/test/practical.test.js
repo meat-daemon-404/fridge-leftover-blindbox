@@ -247,3 +247,16 @@ test('accumulateShopping 同一道菜重复采购项只计一次，下一道菜�
   assert.deepStrictEqual(previous, [{ name: '生抽', count: 2 }]);
   assert.deepStrictEqual(P.accumulateShopping(first, recipe), [{ name: '生抽', count: 4 }, { name: '料酒', count: 2 }]);
 });
+
+test('reverseSearchLocal 未解析到菜名时不误推荐第一道菜', () => {
+  const fish = { name: '酸菜鱼' };
+  const source = { normal: [fish, { name: '蛋炒饭' }] };
+  for (const input of ['没有鱼', '随便看看']) {
+    const result = P.reverseSearchLocal(source, input, ['鸡肉']);
+    assert.strictEqual(result.want, '');
+    assert.strictEqual(result.recipe, null);
+    assert.strictEqual(result.resultName, '');
+    assert.strictEqual(result.substitute, '');
+  }
+  assert.strictEqual(P.reverseSearchLocal(source, '想吃酸菜鱼', []).recipe, fish);
+});
